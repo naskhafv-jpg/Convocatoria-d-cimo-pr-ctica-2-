@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repaso completo · Comunicación y Lenguaje · Décimo</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--tx:#222;--mu:#666;--br:#ddd6c8;--ac:#7a2e1d;--ok:#1d7a3e;--okb:#e3f4e9;--ko:#b3261e;--kob:#fbe7e5}
+@media(prefers-color-scheme:dark){:root{--bg:#17150f;--card:#221f17;--tx:#eee9dc;--mu:#a9a392;--br:#413c2e;--ac:#e0987f;--ok:#6fd195;--okb:#16301f;--ko:#f2a29c;--kob:#3a1c1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Georgia,'Times New Roman',serif}
+.w{max-width:780px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0;color:var(--ac)}
+.sub{color:var(--mu);font-size:.9rem;margin:0 0 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--br)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:6px 10px;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:16px;cursor:pointer;font:inherit;font-size:.8rem}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.sc{font-size:.85rem;color:var(--mu);margin-top:6px}
+.card{background:var(--card);border:1px solid var(--br);border-radius:10px;padding:14px;margin:14px 0}
+.card h3{margin:0 0 8px;font-size:.95rem;color:var(--ac)}
+.t{background:var(--bg);border-left:3px solid var(--ac);padding:8px 12px;margin:8px 0;font-style:italic;font-size:.93rem}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--br);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;font-size:.95rem;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.ok{background:var(--okb);border-color:var(--ok)}
+.opt.ko{background:var(--kob);border-color:var(--ko)}
+.opt:disabled{cursor:default;color:var(--tx);opacity:1}
+.ex{margin-top:8px;font-size:.9rem;color:var(--mu)}
+details{background:var(--card);border:1px solid var(--br);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:.93rem}
+summary{cursor:pointer;color:var(--ac);font-weight:bold}
+.btn{margin:8px 0;padding:7px 14px;border:1px solid var(--ac);background:none;color:var(--ac);border-radius:8px;cursor:pointer;font:inherit;font-size:.9rem}
+.empty{text-align:center;color:var(--mu);padding:24px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Repaso completo</h1>
+<p class="sub">Comunicación y Lenguaje · Décimo año. Preguntas de selección única sobre todos los contenidos: La Odisea, Los doce trabajos de Heracles, Don Quijote, Siglo de Oro, Madame Bovary, Fuenteovejuna y gramática. Elija un tema, lea la guía y responda.</p>
+<div class="bar">
+<div class="tabs" id="tabs"></div>
+<div class="sc" id="sc"></div>
+</div>
+<div id="guide"></div>
+<div id="list"></div>
+<button class="btn" id="reset">Reiniciar todo el progreso</button>
+</div>
+<script>
+const T={od:"La Odisea",he:"Heracles",qu:"Don Quijote",so:"Siglo de Oro",bo:"Madame Bovary",fu:"Fuenteovejuna",gr:"Gramática"};
+const G={
+od:"<b>Sofrosine:</b> prudencia y autocontrol; Odiseo somete el impulso a un cálculo (cíclope dormido, sirenas). <b>Dioses y humanos:</b> los dioses advierten, orientan, fortalecen o castigan (Atenea, Hermes, Poseidón, Helios, Zeus), pero la responsabilidad moral recae en los humanos (Egisto, compañeros). <b>Heroísmo:</b> fidelidad al hogar (Calipso) y astucia («Nadie»).",
+he:"Los doce trabajos los ordena <b>Euristeo</b>. <b>Hidra:</b> el problema se agrava con respuestas repetitivas; se vence con estrategia y colaboración (Yolao). <b>Augías:</b> el mérito puede quedar sin reconocimiento. <b>Hipólita:</b> Hera manipula, pero Heracles es responsable de su violencia. Fuerza y astucia se complementan (Nemea, Atlas, Cerbero).",
+qu:"<b>Parodia</b> del género caballeresco (venta como castillo, armarse caballero), con respeto por el ideal. <b>Idealismo vs. realidad:</b> molinos, Andrés, galeotes. <b>Sancho:</b> realismo y sentido práctico. <b>Metaficción:</b> Sansón Carrasco y Cide Hamete. <b>Desenlace:</b> Alonso Quijano recupera la cordura y pierde el idealismo. <b>Quijotismo:</b> perseguir ideales pese a su improbable éxito.",
+so:"<b>Renacimiento:</b> armonía, equilibrio, idealización (Garcilaso). <b>Barroco:</b> tensión, contraste, desengaño (Quevedo, Góngora). <b>Tópicos:</b> carpe diem (gozar del presente), tempus fugit (fugacidad del tiempo), beatus ille (elogio de la vida retirada). <b>Culteranismo:</b> forma ornamentada. <b>Conceptismo:</b> agudeza de ideas.",
+bo:"<b>Bovarismo:</b> insatisfacción de quien vive atrapado en ideales irreales tomados de lecturas o imágenes. <b>Ilusión vs. realidad:</b> adulterios, deudas con Lheureux, agonía antirromántica. <b>Crítica a la burguesía de provincias:</b> Homais, comicios agrícolas, final de Berta. Narración realista con ironía.",
+fu:"Comedia nueva de Lope de Vega. El Comendador abusa de su poder y rompe el pacto de protección con sus vasallos; la boda interrumpida convierte la ofensa en agravio colectivo. La rebelión es contra el tirano, no contra los Reyes Católicos. <b>Laurencia</b> pasa de víctima a líder. «<b>Fuenteovejuna lo hizo</b>»: unidad y responsabilidad compartida. El rey perdona.",
+gr:"<b>Pasiva con ser:</b> sujeto paciente + ser + participio (concuerda) + por + agente. <b>Pasiva refleja:</b> se + verbo en tercera persona que concuerda con el sujeto paciente. <b>Vicios:</b> dequeísmo («pienso de que»), queísmo («me alegro que»), pleonasmo («subir arriba»), anfibología (ambigüedad), solecismo («habían muchos»)."
+};
+/* [tema, texto, pregunta, opciones, correcta, explicación] */
+const I=[
+["od","","La sofrosine en La Odisea es",["la prudencia y el autocontrol que someten el impulso a un cálculo racional.","la fuerza física necesaria para vencer a los monstruos.","la obediencia ciega a los dioses."],0,"Es la virtud del dominio de sí, muy propia de Odiseo."],
+["od","Odiseo ve dormir al cíclope y desea matarlo, pero advierte que no podrían mover la roca de la entrada.","¿Qué muestra su decisión de esperar?",["Sofrosine: pospone la venganza para proteger al grupo y actuar con un plan viable.","Temor paralizante que lo lleva a no hacer nada.","Confianza pasiva en que Zeus resolverá todo."],0,"No renuncia: espera y luego ejecuta el plan de cegar al cíclope."],
+["od","","¿Qué tipo de intervención realiza Atenea a favor de Odiseo y Telémaco?",["Los orienta, fortalece y protege sin eliminar sus decisiones.","Los castiga por desobedecerla.","Decide por ellos todo su destino."],0,"Infunde coraje a Telémaco y asiste a Odiseo."],
+["od","","Poseidón obstaculiza el regreso de Odiseo porque",["Odiseo cegó a su hijo Polifemo.","Odiseo desobedeció a Atenea.","los compañeros mataron las vacas de Helios."],0,"Es el castigo por la ofensa a Polifemo."],
+["od","Zeus afirma que los humanos culpan a los dioses de sus males, cuando ellos se los buscan con sus locuras (Egisto, pese a la advertencia de Hermes).","¿Cómo se concibe la relación entre dioses y humanos?",["Los dioses advierten y orientan, pero la decisión y su responsabilidad recaen en los humanos.","Los dioses fijan todo y los humanos no son responsables.","Los dioses ignoran a los humanos."],0,"Hay intervención divina, pero también libertad y responsabilidad."],
+["od","Calipso ofrece a Odiseo una vida eterna; él prefiere regresar con Penélope, que es mortal.","¿Qué idea de heroísmo se desprende?",["La fidelidad al hogar y a los vínculos humanos, aun renunciando a la inmortalidad.","La búsqueda de gloria eterna a cualquier precio.","Soportar el sufrimiento sin desear volver."],0,"Odiseo elige su identidad y su hogar."],
+["od","En Ísmaro, los compañeros ignoran la orden de retirarse, comen y beben en exceso y son atacados por los cícones.","¿Qué se confirma con este episodio?",["Parte de los males proviene de la imprudencia humana.","Los dioses castigan de manera arbitraria.","Odiseo es un mal líder."],0,"Los llama «insensatos»: su desmesura causa su ruina."],
+["od","Odiseo se presenta ante Polifemo como «Nadie» y lo embriaga antes de cegarlo.","Este recurso destaca principalmente su",["astucia (metis).","fuerza física.","piedad religiosa."],0,"Vence mediante el ingenio, no por la fuerza."],
+["he","","¿Quién ordena los trabajos a Heracles?",["Euristeo.","Zeus.","Atenea."],0,"Euristeo impone los trabajos y decide si los acepta."],
+["he","Heracles limpia los establos de Augías desviando dos ríos. Augías no paga y Euristeo no acepta el trabajo.","El desenlace cuestiona el mérito heroico porque sugiere que",["un esfuerzo ingenioso puede quedar sin reconocimiento por los intereses de quienes evalúan.","la astucia le quita valor a la hazaña.","Heracles fracasó por falta de fuerza."],0,"Se cumplió el trabajo, pero primó la conveniencia."],
+["he","Por cada cabeza que Heracles aplasta, la Hidra genera dos. Yolao quema los cuellos y así se evita que rebroten.","La Hidra simboliza un problema que",["se agrava con respuestas repetitivas y se contiene con estrategia y colaboración.","se resuelve con golpes cada vez más fuertes.","no puede enfrentarse."],0,"La fuerza bruta empeora el problema; ayudó Yolao."],
+["he","Hera, disfrazada de amazona, hace creer que raptan a la reina. Heracles, desconfiado, mata a Hipólita, que había aceptado entregar el cinturón.","La manipulación de Hera",["no elimina la responsabilidad de Heracles, que responde con violencia y desconfianza.","lo exime totalmente de culpa.","prueba que Hipólita rompió su promesa."],0,"Intervención divina y responsabilidad humana, de nuevo."],
+["he","La piel del León de Nemea es invulnerable. Heracles lo estrangula y lo despelleja con sus propias garras.","El episodio sugiere que el héroe vence cuando",["adapta su método al ver que falla y aprovecha el recurso del rival.","usa armas más potentes.","recibe ayuda directa de un dios."],0,"Flexibilidad e ingenio junto con la fuerza."],
+["he","Euristeo se esconde en una tinaja al ver a Cerbero.","La reacción del rey ironiza que",["quien manda es cobarde y quien obedece muestra valor.","Euristeo es el verdadero héroe.","Cerbero es inofensivo."],0,"Contrasta el poder político con el valor real."],
+["he","Heracles pide a Atlas las manzanas de las Hespérides y, cuando Atlas le devuelve el cielo, finge acomodarse y se marcha.","El episodio muestra que",["la astucia complementa la fuerza del héroe.","solo la fuerza basta.","engañar le quita la honra."],0,"Fuerza + ingenio, un rasgo típico de Heracles."],
+["he","","Según la tradición, Heracles realiza los trabajos como",["expiación por haber matado a su familia en un ataque de locura enviado por Hera.","premio por vencer a Euristeo.","castigo por desobedecer a Zeus."],0,"Los trabajos son una penitencia."],
+["qu","","La parodia de los libros de caballerías consiste en",["imitar y exagerar las convenciones del género para ridiculizarlas, sin perder la seriedad del héroe.","copiar fielmente los libros sin crítica.","rechazar toda la literatura."],0,"Ejemplo: la venta como castillo y la ceremonia de armarse caballero."],
+["qu","Sancho ve molinos; don Quijote, gigantes.","¿Qué contraste ilustra?",["Sancho es realista y práctico; don Quijote interpreta el mundo según sus ideales y libros.","Ambos perciben igual.","Sancho es más imaginativo."],0,"Percepción práctica vs. percepción idealista."],
+["qu","Don Quijote defiende a Andrés, pero luego el joven sufre más. Libera a los galeotes y estos lo atacan.","Estas intervenciones muestran una",["aspiración ética genuina que fracasa por ignorar el contexto social y legal.","justicia siempre eficaz.","estrategia para ganar fama."],0,"Buenas intenciones, resultados contraproducentes."],
+["qu","Sansón Carrasco habla con ellos del libro que cuenta sus aventuras; Cide Hamete, narrador ficticio, habla con su pluma.","La obra es metaficcional porque",["personajes y narrador reflexionan sobre el libro y la escritura de su propia historia.","oculta al narrador.","usa documentos históricos reales."],0,"La ficción habla de su propia creación."],
+["qu","Alonso Quijano, ya cuerdo, hace su testamento; Sansón escribe que murió cuerdo tras vivir loco.","El desenlace evidencia que",["recobra lucidez y bondad, pero perder la locura implica perder el idealismo que daba sentido a sus aventuras.","su locura fue una farsa.","sus aventuras carecieron de sentido."],0,"Gana cordura, pierde el ideal."],
+["qu","","El quijotismo designa",["perseguir ideales nobles con perseverancia pese a lo improbable del éxito y sin ajustarse a la realidad.","la cobardía ante los poderosos.","la búsqueda de riqueza."],0,"Se aplica a quienes sostienen una causa pese a todo; el personaje además desconoce la realidad."],
+["qu","En la venta, don Quijote cree estar en un castillo. El ventero le sigue el juego para que se vaya.","La parodia no es una simple burla porque",["ridiculiza el código caballeresco, pero conserva la sinceridad con que el protagonista vive su ideal.","reproduce fielmente la ceremonia medieval.","el ventero cree que es noble."],0,"Burla al género, no al valor moral del personaje."],
+["qu","Don Quijote convierte a la labradora Aldonza Lorenzo en su dama Dulcinea.","Dulcinea muestra que",["la imaginación transforma lo cotidiano en objeto de culto caballeresco, parodiando a la dama ideal.","don Quijote la conoce bien.","es una noble de la corte."],0,"Es una creación del ideal."],
+["so","","El carpe diem consiste en",["invitar a gozar del presente antes de que pase la juventud.","elogiar la vida retirada del campo.","meditar sobre la muerte sin invitar al goce."],0,"«Aprovecha el día»; ejemplo: Garcilaso, «coged de vuestra alegre primavera el dulce fruto»."],
+["so","","El beatus ille",["elogia la vida retirada y sencilla frente al bullicio de la corte.","invita a gozar de la juventud.","critica el poder del dinero."],0,"Ejemplo: fray Luis de León, «¡Qué descansada vida...!»."],
+["so","","El tempus fugit en Quevedo se diferencia del carpe diem porque",["no invita a gozar, sino a meditar sobre la decadencia y la muerte.","anima a disfrutar la vida.","exalta la vida del campo."],0,"Ejemplo: «Miré los muros de la patria mía»."],
+["so","","¿Qué diferencia general hay entre la estética renacentista y la barroca?",["El Renacimiento busca armonía y equilibrio; el Barroco, contraste, tensión y desengaño.","El Renacimiento es tenso y el Barroco armónico.","No hay diferencia."],0,"Dos visiones: ideal armonioso frente a mundo inestable."],
+["so","Garcilaso invita a coger «el dulce fruto» de la juventud; Góngora acaba en «tierra, en humo, en polvo, en sombra, en nada».","¿En qué difiere su carpe diem?",["Garcilaso: invitación serena y armoniosa; Góngora: lo lleva al desengaño de la nada.","Solo Góngora lo desarrolla.","Ambos desarrollan el beatus ille."],0,"Renacimiento sereno vs. Barroco desengañado."],
+["so","Quevedo: «Es hielo abrasador, es fuego helado».","La acumulación de contradicciones expresa",["una visión desengañada y tensionada del amor.","armonía renacentista.","mera decoración."],0,"Las antítesis y paradojas son un recurso barroco."],
+["so","«Poderoso caballero es don Dinero».","Este estribillo emplea",["personificación irónica y crítica social al poder del dinero.","exaltación del dinero como ideal.","idealización de la amada."],0,"Ironía: lo satiriza, no lo admira."],
+["so","","El culteranismo y el conceptismo se distinguen porque",["el primero cultiva la forma ornamentada (Góngora) y el segundo la agudeza de ideas (Quevedo).","el primero es sencillo y el segundo ornamentado.","ambos rechazan las metáforas."],0,"Forma vs. concepto."],
+["bo","","El bovarismo es",["la insatisfacción de quien se aferra a ideales irreales tomados de la ficción y desprecia su vida real.","el amor por la vida del campo.","la ambición profesional."],0,"Se origina en las lecturas románticas de Emma."],
+["bo","Valeria se compara con influencers perfectos, desprecia su vida y gasta sus ahorros en parecerse a ellos.","¿Qué relación tiene con el bovarismo?",["Toma una imagen idealizada como modelo de felicidad y desprecia su realidad.","Sufre pobreza extrema.","No tiene apoyo familiar."],0,"Mismo mecanismo: ideal ficticio frente a vida real."],
+["bo","Rodolfo seduce a Emma mientras se anuncian premios agrícolas.","La alternancia produce ironía porque",["degrada el discurso romántico al compararlo con la retórica prosaica del acto, y lo revela convencional.","es un chiste sin relación con el tema.","muestra la sinceridad de Rodolfo."],0,"Lo sublime se mezcla con lo vulgar."],
+["bo","Lheureux ofrece fiar a Emma: «no es el dinero lo que me preocupa».","Su actitud anticipa",["un mecanismo de endeudamiento que explota la vanidad de Emma hasta arruinarla.","una amistad generosa.","una crítica a la nobleza."],0,"Crédito fácil → deudas → ruina."],
+["bo","Emma agoniza: vomita sangre, su cuerpo se cubre de manchas, grita y maldice el veneno.","Este tratamiento desmonta su ideal romántico porque",["destaca el sufrimiento físico y la degradación, contrarios a la muerte bella que imaginaba.","la presenta como sacrificio heroico.","muestra una muerte serena."],0,"Realismo crudo frente a la fantasía romántica."],
+["bo","Berta es enviada a una hilatura; Homais recibe la cruz de honor.","El contraste expresa",["una crítica irónica a una sociedad burguesa que premia la mediocridad y condena a los vulnerables.","que Homais merece su éxito.","que Berta es culpable de su pobreza."],0,"Final irónico y amargo."],
+["bo","","¿Qué personaje encarna la vanidad y el oportunismo de la burguesía provinciana?",["Homais.","Charles.","Berta."],0,"El boticario triunfa por su pretensión de progreso y su oportunismo."],
+["bo","","Se dice que Flaubert aplica el realismo porque",["observa con detalle y distancia irónica la vida cotidiana y social, sin idealizarla.","presenta héroes ejemplares.","prescinde de la crítica social."],0,"Detalle, objetividad aparente e ironía."],
+["fu","","En Fuenteovejuna, el Comendador",["abusa de su poder y rompe el pacto de protección con sus vasallos: es un tirano.","es un señor justo.","es aliado del pueblo."],0,"Su abuso legitima la rebelión."],
+["fu","El Comendador irrumpe en la boda de Laurencia y Frondoso y se lleva a Laurencia.","Es significativo porque",["la boda simboliza el orden de la comunidad: la ofensa individual pasa a ser agresión al honor de todo el pueblo.","el Comendador quiere unirse a la fiesta.","Frondoso planeó provocarlo."],0,"De agravio personal a agravio colectivo."],
+["fu","Los villanos gritan: «¡Que vivan Isabel y Fernando, y mueran los tiranos!». El Maestre pide perdón al rey.","La rebelión",["se dirige contra un tirano desleal, y el pueblo se presenta fiel a la monarquía.","busca eliminar a los Reyes Católicos.","la ordena el Maestre."],0,"Contra el tirano, a favor del rey."],
+["fu","","La respuesta «Fuenteovejuna lo hizo» significa",["que el pueblo asume colectivamente la responsabilidad y nadie delata a un culpable individual.","que Mengo confiesa su culpa.","que un villano nombra al asesino."],0,"Simboliza la unidad y la solidaridad."],
+["fu","Mengo, el gracioso, dice al juez «Fue Fuenteovejuna».","Su intervención aporta",["comicidad y tensión que refuerzan la solidaridad, pues incluso el más temeroso sostiene la respuesta común.","la ruptura de la unidad del pueblo.","una burla a sus vecinos."],0,"El gracioso también protege al pueblo."],
+["fu","Tras ser liberada, Laurencia reprocha a los hombres su cobardía.","Su papel en la rebelión es",["pasar de víctima a líder: moviliza a los hombres y organiza a las mujeres.","observar sin intervenir.","delatar a los rebeldes."],0,"Detona la rebelión."],
+["fu","El juez no logra que nadie señale a un culpable, y el rey dice que «por fuerza ha de perdonarse».","El perdón permite interpretar que",["la unidad del pueblo impide castigar a un culpable y la monarquía restablece el orden con el perdón, pese a la gravedad del delito.","los reyes premian a los villanos.","se impone un castigo ejemplar."],0,"El perdón reconoce el delito, pero no hay culpable concreto."],
+["fu","La obra mezcla escenas cómicas y trágicas, tiene tres actos y un pueblo protagonista.","Esto la hace propia de la comedia nueva porque",["rompe la separación entre lo trágico y lo cómico y da protagonismo a lo popular.","respeta las tres unidades clásicas.","evita el tema del honor."],0,"Rasgo central del teatro de Lope."],
+["gr","","¿Cuál oración es una pasiva refleja?",["Se firmaron los contratos en la notaría.","Emma se peinó.","Se trabaja con esmero."],0,"«Los contratos» es sujeto paciente y concuerda con «firmaron». «Emma se peinó» es reflexiva y «Se trabaja» es impersonal."],
+["gr","","La pasiva refleja se forma con",["se + verbo en tercera persona concordando con el sujeto paciente.","ser + participio + por + agente.","estar + gerundio."],0,"La segunda opción es la pasiva con ser."],
+["gr","«Los Reyes Católicos perdonaron a los villanos.»","La pasiva perifrástica completa correcta es",["Los villanos fueron perdonados por los Reyes Católicos.","Los villanos fueron perdonados.","Los villanos serán perdonados por los Reyes Católicos."],0,"Completa: incluye el agente y mantiene el tiempo."],
+["gr","«Las deudas de Emma fueron aprovechadas por Lheureux.»","Su transformación a voz activa es",["Lheureux aprovechó las deudas de Emma.","Lheureux fue aprovechado por las deudas de Emma.","Las deudas de Emma aprovecharon a Lheureux."],0,"El agente pasa a sujeto y el verbo vuelve al pretérito activo."],
+["gr","«Pienso de que Emma salió.»","El vicio es dequeísmo. La corrección es",["Pienso que Emma salió.","Pienso de Emma que salió.","Pienso de que Emma salió."],0,"El verbo «pensar» (en este sentido) no exige «de»."],
+["gr","«Me alegro que vengas.»","El vicio es queísmo. La corrección es",["Me alegro de que vengas.","Me alegro de vengas.","Me alegro que de vengas."],0,"«Alegrarse» exige la preposición «de»."],
+["gr","«Emma subió arriba a hablar con León.»","El vicio de lenguaje presente es",["pleonasmo: «subió arriba» repite el significado.","dequeísmo.","solecismo."],0,"Corrección: «Emma subió a hablar con León.»"],
+["gr","«Rodolfo le dijo a Carlos que su esposa estaba enferma.»","El vicio de lenguaje es",["anfibología: «su» puede referirse a Rodolfo o a Carlos.","pleonasmo.","queísmo."],0,"Se corrige: «...que la esposa de Carlos estaba enferma»."],
+["gr","«Habían muchos libros en la mesa.»","El vicio de lenguaje es",["solecismo: «habían» debe concordar como impersonal («había»).","anfibología.","dequeísmo."],0,"Haber impersonal es invariable: «había muchos libros»."]
+];
+const L=['A','B','C'];
+const P=I.map(()=>{const a=[0,1,2];for(let k=2;k>0;k--){const r=Math.floor(Math.random()*(k+1));[a[k],a[r]]=[a[r],a[k]]}return a});
+const num={};const N=I.map(x=>num[x[0]]=(num[x[0]]||0)+1);
+let ans={};try{ans=JSON.parse(localStorage.getItem('repaso_cl10')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('repaso_cl10',JSON.stringify(ans))}catch(e){}};
+let f='all';
+const tabs=document.getElementById('tabs'),list=document.getElementById('list'),guide=document.getElementById('guide'),sc=document.getElementById('sc');
+const names=[['all','Todos'],...Object.entries(T),['miss','Falladas']];
+names.forEach(([k,n])=>{const b=document.createElement('button');b.dataset.k=k;b.onclick=()=>{f=k;render()};tabs.appendChild(b)});
+const idxs=k=>I.map((x,i)=>i).filter(i=>k==='all'||(k==='miss'?(ans[i]!==undefined&&ans[i]!==I[i][4]):I[i][0]===k));
+function stats(){
+ names.forEach(([k,n])=>{const b=tabs.querySelector(`[data-k="${k}"]`);const s=k==='miss'?idxs('miss'):idxs(k);
+  b.textContent=k==='miss'?`${n} (${s.length})`:`${n} ${s.filter(i=>ans[i]===I[i][4]).length}/${s.length}`;b.classList.toggle('on',k===f)});
+ const s=idxs(f),a=s.filter(i=>ans[i]!==undefined),c=a.filter(i=>ans[i]===I[i][4]);
+ sc.textContent=`Aciertos: ${c.length} · Respondidas: ${a.length} / ${s.length}`;
+}
+function card(i){
+ const x=I[i],d=document.createElement('div');d.className='card';
+ d.innerHTML=`<h3>${T[x[0]]} · ${N[i]}</h3>${x[1]?`<div class="t">${x[1]}</div>`:''}<p>${x[2]}</p>`+P[i].map((k,j)=>`<button class="opt" data-k="${k}">${L[j]}) ${x[3][k]}</button>`).join('')+'<div class="ex" hidden></div>';
+ const e=d.querySelector('.ex');
+ const show=()=>{d.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=+b.dataset.k;if(k===x[4])b.classList.add('ok');else if(k===ans[i])b.classList.add('ko')});e.hidden=false;e.textContent=(ans[i]===x[4]?'✓ Correcto. ':'✗ Incorrecto. La correcta es la '+L[P[i].indexOf(x[4])]+'. ')+x[5]};
+ if(ans[i]!==undefined)show();
+ d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.k;save();show();stats()});
+ return d;
+}
+function render(){
+ list.innerHTML='';
+ guide.innerHTML=T[f]?`<details open><summary>Guía de repaso: ${T[f]}</summary><p>${G[f]}</p></details>`:'';
+ const s=idxs(f);
+ if(!s.length){list.innerHTML='<p class="empty">'+(f==='miss'?'Todavía no tiene preguntas falladas. ¡Siga practicando!':'Sin preguntas.')+'</p>'}
+ s.forEach(i=>list.appendChild(card(i)));
+ stats();scrollTo(0,0);
+}
+document.getElementById('reset').onclick=()=>{if(confirm('¿Borrar todo el progreso?')){ans={};save();render()}};
+render();
+</script>
+</body>
+</html>
